@@ -742,6 +742,9 @@ export default function DashboardScreen() {
     rejectionReason?: string;
     rejectionStage?: number;
     videoInterviewLink?: string;
+    orientationMeetLink?: string;
+    orientationStartAt?: string;
+    orientationEndAt?: string;
     directInterviewLocation?: string;
     videoInterviewTime?: string;
   }>({
@@ -1030,6 +1033,9 @@ export default function DashboardScreen() {
             videoInterviewLink: d.video_interview_link || d.videoInterviewLink || undefined,
             directInterviewLocation: d.directInterviewLocation,
             videoInterviewTime: d.video_interview_time || d.videoInterviewTime || undefined,
+            orientationMeetLink: d.orientation_meet_link || d.orientationMeetLink || undefined,
+            orientationStartAt: d.orientation_start_at || d.orientationStartAt || undefined,
+            orientationEndAt: d.orientation_end_at || d.orientationEndAt || undefined,
           });
         }
 
@@ -1066,6 +1072,9 @@ export default function DashboardScreen() {
               videoInterviewLink: s.videoInterviewLink || s.video_interview_link || undefined,
               directInterviewLocation: s.directInterviewLocation,
               videoInterviewTime: s.videoInterviewTime || s.video_interview_time || undefined,
+              orientationMeetLink: s.orientationMeetLink || s.orientation_meet_link || undefined,
+              orientationStartAt: s.orientationStartAt || s.orientation_start_at || undefined,
+              orientationEndAt: s.orientationEndAt || s.orientation_end_at || undefined,
             });
             if (s.status && s.status !== "draft") {
               setIsSubmitted(true);
@@ -1319,10 +1328,69 @@ export default function DashboardScreen() {
               </div>
             </div>
 
+            {/* Online Orientation Live Meeting Card (Before Phase 3) */}
+            {applicationStatusData.status === "orientation_scheduled" && (
+              <div className="bg-brand/10 border-2 border-brand/80 rounded-xl p-6 sm:p-7 space-y-4 animate-in fade-in duration-200">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="flex items-start sm:items-center gap-3.5">
+                    <div className="w-12 h-12 rounded-lg bg-black text-white flex items-center justify-center shrink-0 shadow-sm">
+                      <VideoCameraIcon className="w-7 h-7 stroke-[2.2]" />
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="px-2.5 py-0.5 rounded-md bg-brand/15 text-black text-[11px] font-bold uppercase tracking-wider border border-brand/60">
+                          Online Orientation
+                        </span>
+                        {applicationStatusData.orientationStartAt && applicationStatusData.orientationEndAt && (
+                          <span className="text-xs text-black font-semibold">
+                            {new Date(applicationStatusData.orientationStartAt).toLocaleString()} –{" "}
+                            {new Date(applicationStatusData.orientationEndAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                          </span>
+                        )}
+                      </div>
+                      <h3 className="text-base sm:text-lg font-heading font-bold text-black mt-0.5">
+                        Your Online Orientation Session is Scheduled!
+                      </h3>
+                      <p className="text-xs text-black mt-0.5">
+                        Please join the orientation meeting at the scheduled time. Once the session finishes, your application will automatically move to Phase 3 (Video Call Interview).
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2.5 shrink-0 self-end sm:self-center">
+                    <a
+                      href={applicationStatusData.orientationMeetLink || (formData as any).orientation_meet_link || "https://meet.google.com"}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-6 py-3 bg-black text-white text-xs sm:text-sm font-heading font-bold uppercase tracking-wider rounded-lg shadow-sm transition cursor-pointer"
+                    >
+                      <VideoCameraIcon className="w-5 h-5 stroke-[2.5]" />
+                      <span>Join Orientation</span>
+                    </a>
+                  </div>
+                </div>
+
+                <div className="p-3.5 bg-white/90 rounded-lg border border-brand/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="font-bold text-black shrink-0">Orientation Link:</span>
+                    <a
+                      href={applicationStatusData.orientationMeetLink || (formData as any).orientation_meet_link || "https://meet.google.com"}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-mono text-black underline truncate block"
+                    >
+                      {applicationStatusData.orientationMeetLink || (formData as any).orientation_meet_link || "https://meet.google.com"}
+                    </a>
+                  </div>
+                  <span className="text-[11px] text-black/65 font-medium shrink-0">
+                    Mandatory before Phase 3 Interview
+                  </span>
+                </div>
+              </div>
+            )}
+
             {/* Phase 3 Video Call Interview Live Meeting Card for New Student */}
-            {(applicationStatusData.status === "physical_verification_done" ||
-              applicationStatusData.status === "home_visit_done" ||
-              applicationStatusData.status === "video_interview_in_progress") && (
+            {applicationStatusData.status === "video_interview_in_progress" && (
                 <div className="bg-brand/10 border-2 border-brand/80 rounded-xl p-6 sm:p-7 space-y-4 animate-in fade-in duration-200">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex items-start sm:items-center gap-3.5">
@@ -1409,6 +1477,7 @@ export default function DashboardScreen() {
                     physical_verification_in_progress: 2,
                     physical_verification_done: 3,
                     home_visit_done: 3,
+                    orientation_scheduled: 3,
                     video_interview_in_progress: 3,
                     video_interview_done: 4,
                     shortlisted: 4,
