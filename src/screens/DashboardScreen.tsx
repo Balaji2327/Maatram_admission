@@ -1095,6 +1095,35 @@ export default function DashboardScreen() {
     loadSavedApplication();
   }, []);
 
+  // Auto-refresh status while waiting for Online Orientation or auto-advancing to Phase 3
+  useEffect(() => {
+    const st = applicationStatusData.status;
+    if (st !== "physical_verification_done" && st !== "home_visit_done" && st !== "orientation_scheduled") {
+      return;
+    }
+    const timer = setInterval(async () => {
+      try {
+        const statusRes = await applicationApi.getStatus();
+        const s = statusRes?.data || statusRes;
+        if (s?.status) {
+          setApplicationStatusData((prev) => ({
+            ...prev,
+            status: s.status,
+            currentStage: s.currentStage || prev.currentStage,
+            stageStatus: s.stageStatus || prev.stageStatus,
+            videoInterviewLink: s.videoInterviewLink || s.video_interview_link || prev.videoInterviewLink,
+            directInterviewLocation: s.directInterviewLocation ?? prev.directInterviewLocation,
+            videoInterviewTime: s.videoInterviewTime || s.video_interview_time || prev.videoInterviewTime,
+            orientationMeetLink: s.orientationMeetLink || s.orientation_meet_link || prev.orientationMeetLink,
+            orientationStartAt: s.orientationStartAt || s.orientation_start_at || prev.orientationStartAt,
+            orientationEndAt: s.orientationEndAt || s.orientation_end_at || prev.orientationEndAt,
+          }));
+        }
+      } catch {}
+    }, 15000);
+    return () => clearInterval(timer);
+  }, [applicationStatusData.status]);
+
   useEffect(() => {
     if (!hasLoadedDraft.current) return;
 
@@ -1521,7 +1550,12 @@ export default function DashboardScreen() {
                       desc: "Virtual panel interaction and academic counseling conducted with the Maatram advisory committee.",
                       completed: currentLevel >= 4,
                       isCurrentWaiting: currentLevel === 3,
-                      waitingText: "Waiting for video call interview scheduling. Advisory panel will send the interview video link.",
+                      waitingText:
+                        currentAppStatus === "orientation_scheduled"
+                          ? "Online Orientation scheduled — join using the Google Meet link above. Automatically moves to Phase 3 after the session ends."
+                          : currentAppStatus === "physical_verification_done" || currentAppStatus === "home_visit_done"
+                            ? "Physical verification cleared! Waiting for Online Orientation scheduling before Phase 3 Video Call Interview."
+                            : "Waiting for video call interview scheduling. Advisory panel will send the interview video link.",
                     },
                     {
                       id: 5,
