@@ -187,14 +187,14 @@ export default function DashboardScreen() {
     eleventhStream: "",
     eleventhTotalMarks: "",
 
-    twelfthSchool: "",
-    twelfthBoard: "State Board",
-    twelfthYear: "",
-    twelfthStream: "",
-    twelfthTotalMarks: "",
-    twelfthCutoff: "",
-    twelfthPercentage: "",
-    twelfthSchoolAddress: "",
+    TwelfthSchool: "",
+    TwelfthBoard: "State Board",
+    TwelfthYear: "",
+    TwelfthStream: "",
+    TwelfthTotalMarks: "",
+    TwelfthCutoff: "",
+    TwelfthPercentage: "",
+    TwelfthSchoolAddress: "",
     mediumOfInstruction: "Tamil",
     firstGraduate: "Yes",
     preferredDegree: "",
@@ -252,15 +252,15 @@ export default function DashboardScreen() {
     "eleventhStream",
     "eleventhTotalMarks",
     "tenthPercentage",
-    "twelfthSchool",
-    "twelfthBoard",
-    "twelfthYear",
-    "twelfthStream",
-    "twelfthTotalMarks",
-    "twelfthPercentage",
+    "TwelfthSchool",
+    "TwelfthBoard",
+    "TwelfthYear",
+    "TwelfthStream",
+    "TwelfthTotalMarks",
+    "TwelfthPercentage",
     "tenthSchoolAddress",
     "eleventhSchoolAddress",
-    "twelfthSchoolAddress",
+    "TwelfthSchoolAddress",
     "firstGraduate",
     "hostelRequired",
     "preferredDegree",
@@ -302,7 +302,7 @@ export default function DashboardScreen() {
     tenthSchool: "educational",
     tenthSchoolAddress: "educational",
     eleventhSchoolAddress: "educational",
-    twelfthSchoolAddress: "educational",
+    TwelfthSchoolAddress: "educational",
     firstGraduate: "educational",
     hostelRequired: "educational",
     tenthBoard: "educational",
@@ -314,13 +314,13 @@ export default function DashboardScreen() {
     eleventhStream: "educational",
     eleventhTotalMarks: "educational",
     tenthPercentage: "educational",
-    twelfthSchool: "educational",
-    twelfthBoard: "educational",
-    twelfthYear: "educational",
-    twelfthStream: "educational",
-    twelfthTotalMarks: "educational",
-    twelfthPercentage: "educational",
-    twelfthCutoff: "educational",
+    TwelfthSchool: "educational",
+    TwelfthBoard: "educational",
+    TwelfthYear: "educational",
+    TwelfthStream: "educational",
+    TwelfthTotalMarks: "educational",
+    TwelfthPercentage: "educational",
+    TwelfthCutoff: "educational",
     preferredDegree: "educational",
     preferredBranch: "educational",
     secondBranch: "educational",
@@ -346,7 +346,7 @@ export default function DashboardScreen() {
       return "rentAmount";
     }
 
-    if (isCutoffDegree(formData.preferredDegree) && !formData.twelfthCutoff.trim()) {
+    if (isCutoffDegree(formData.preferredDegree) && !formData.TwelfthCutoff.trim()) {
       return "preferredDegree";
     }
 
@@ -354,13 +354,13 @@ export default function DashboardScreen() {
       return "siblingCount";
     }
 
-    const hasIncompleteSubject = [...tenthSubjects, ...eleventhSubjects, ...twelfthSubjects].some(
+    const hasIncompleteSubject = [...tenthSubjects, ...eleventhSubjects, ...TwelfthSubjects].some(
       (subject) =>
         !subject.subjectName.trim() ||
         !subject.maxMarks.trim() ||
         !subject.marksObtained.trim()
     );
-    if (hasIncompleteSubject) return "twelfthSchool";
+    if (hasIncompleteSubject) return "TwelfthSchool";
 
     const requiredDocuments = [
       "studentPhoto",
@@ -550,7 +550,7 @@ export default function DashboardScreen() {
   };
 
   // 12th Standard Subject-wise Marks State
-  const [twelfthSubjects, setTwelfthSubjects] = useState<Array<{
+  const [TwelfthSubjects, setTwelfthSubjects] = useState<Array<{
     id: string;
     subjectName: string;
     maxMarks: string;
@@ -591,8 +591,8 @@ export default function DashboardScreen() {
   };
 
   const calc12thTotal = () => {
-    const total = twelfthSubjects.reduce((acc, curr) => acc + (parseFloat(curr.marksObtained) || 0), 0);
-    const max = twelfthSubjects.reduce((acc, curr) => acc + (parseFloat(curr.maxMarks) || 0), 0);
+    const total = TwelfthSubjects.reduce((acc, curr) => acc + (parseFloat(curr.marksObtained) || 0), 0);
+    const max = TwelfthSubjects.reduce((acc, curr) => acc + (parseFloat(curr.maxMarks) || 0), 0);
     return { total, max };
   };
 
@@ -618,13 +618,13 @@ export default function DashboardScreen() {
   const getCalculatedEducationValue = (field: string) => {
     const tenth = calcTenthTotal();
     const eleventh = calc11thTotal();
-    const twelfth = calc12thTotal();
+    const Twelfth = calc12thTotal();
     const calculatedValues: Record<string, string> = {
       tenthTotalMarks: tenth.total ? String(tenth.total) : "",
       tenthPercentage: tenth.total && tenth.max ? ((tenth.total / tenth.max) * 100).toFixed(2) : "",
       eleventhTotalMarks: eleventh.total ? String(eleventh.total) : "",
-      twelfthTotalMarks: twelfth.total ? String(twelfth.total) : "",
-      twelfthPercentage: twelfth.total && twelfth.max ? ((twelfth.total / twelfth.max) * 100).toFixed(2) : "",
+      TwelfthTotalMarks: Twelfth.total ? String(Twelfth.total) : "",
+      TwelfthPercentage: Twelfth.total && Twelfth.max ? ((Twelfth.total / Twelfth.max) * 100).toFixed(2) : "",
     };
     return calculatedValues[field] || String(formData[field as keyof typeof formData] ?? "");
   };
@@ -632,7 +632,7 @@ export default function DashboardScreen() {
   const isCutoffDegree = (degree: string) =>
     degree.startsWith("Engineering") || degree.startsWith("Nursing");
 
-  const getSubjectMarks = (subjects: Array<(typeof twelfthSubjects)[number] & { name?: string; subject?: string; marks?: number | string; max_marks?: number | string }>, patterns: (string | RegExp)[]) => {
+  const getSubjectMarks = (subjects: Array<(typeof TwelfthSubjects)[number] & { name?: string; subject?: string; marks?: number | string; max_marks?: number | string }>, patterns: (string | RegExp)[]) => {
     const subject = subjects.find((item) => {
       const name = String(item.subjectName || item.name || item.subject || "").trim().toLowerCase();
       return patterns.some((p) => {
@@ -651,7 +651,7 @@ export default function DashboardScreen() {
     return (obtained / max) * 100;
   };
 
-  const calculateEngineeringCutoff = (subjects: typeof twelfthSubjects) => {
+  const calculateEngineeringCutoff = (subjects: typeof TwelfthSubjects) => {
     // Matches math, maths, mathematics, mathemetics, business maths, etc.
     const mathematics = getSubjectMarks(subjects, [/math/i]);
     const physics = getSubjectMarks(subjects, [/phys/i]);
@@ -660,7 +660,7 @@ export default function DashboardScreen() {
     return (mathematics + physics / 2 + chemistry / 2).toFixed(2);
   };
 
-  const isComputerScienceStudent = (subjects: typeof twelfthSubjects, streamName = formData.twelfthStream) => {
+  const isComputerScienceStudent = (subjects: typeof TwelfthSubjects, streamName = formData.TwelfthStream) => {
     // Check if stream is explicitly CS or Computer Science without Biology
     const streamIsCS = /computer|cs\b/i.test(streamName);
     const hasCS = subjects.some((item) => /computer|cs\b/i.test(item.subjectName));
@@ -668,7 +668,7 @@ export default function DashboardScreen() {
     return (streamIsCS || hasCS) && !hasBio;
   };
 
-  const calculateParamedicalCutoff = (subjects: typeof twelfthSubjects) => {
+  const calculateParamedicalCutoff = (subjects: typeof TwelfthSubjects) => {
 
     const physics = getSubjectMarks(subjects, [/phys/i]);
     const chemistry = getSubjectMarks(subjects, [/chem/i]);
@@ -696,7 +696,7 @@ export default function DashboardScreen() {
 
   const cutoffSummary = (
     <dl className="grid gap-1 text-xs">
-      {[["Engineering cutoff", calculateEngineeringCutoff(twelfthSubjects)], ["Paramedical cutoff", calculateParamedicalCutoff(twelfthSubjects)]].map(([label, score]) => (
+      {[["Engineering cutoff", calculateEngineeringCutoff(TwelfthSubjects)], ["Paramedical cutoff", calculateParamedicalCutoff(TwelfthSubjects)]].map(([label, score]) => (
         <div key={label} className="flex flex-wrap items-baseline justify-between gap-x-2">
           <dt>{label}</dt><dd className="font-mono font-bold">{score ? score + " / 200" : "Not available"}</dd>
         </div>
@@ -704,7 +704,7 @@ export default function DashboardScreen() {
     </dl>
   );
 
-  const calculateCutoff = (subjects: typeof twelfthSubjects, degree: string) => {
+  const calculateCutoff = (subjects: typeof TwelfthSubjects, degree: string) => {
     if (degree.startsWith("Engineering")) {
       return calculateEngineeringCutoff(subjects);
     }
@@ -715,7 +715,7 @@ export default function DashboardScreen() {
   };
 
   const updateCalculatedEducation = (
-    nextSubjects: typeof twelfthSubjects,
+    nextSubjects: typeof TwelfthSubjects,
     degree = formData.preferredDegree
   ) => {
     const { total, max } = nextSubjects.reduce(
@@ -727,9 +727,9 @@ export default function DashboardScreen() {
     );
     setFormData((prev) => ({
       ...prev,
-      twelfthTotalMarks: total ? String(total) : "",
-      twelfthPercentage: total && max ? ((total / max) * 100).toFixed(2) : "",
-      twelfthCutoff: calculateCutoff(nextSubjects, degree),
+      TwelfthTotalMarks: total ? String(total) : "",
+      TwelfthPercentage: total && max ? ((total / max) * 100).toFixed(2) : "",
+      TwelfthCutoff: calculateCutoff(nextSubjects, degree),
     }));
   };
 
@@ -799,13 +799,13 @@ export default function DashboardScreen() {
     }
 
     if (tab === "educational") {
-      const hasIncompleteSubject = [...tenthSubjects, ...eleventhSubjects, ...twelfthSubjects].some(
+      const hasIncompleteSubject = [...tenthSubjects, ...eleventhSubjects, ...TwelfthSubjects].some(
         (subject) =>
           !subject.subjectName.trim() ||
           !subject.maxMarks.trim() ||
           !subject.marksObtained.trim()
       );
-      if (hasIncompleteSubject) return "twelfthSchool";
+      if (hasIncompleteSubject) return "TwelfthSchool";
     }
 
     if (tab === "documents") {
@@ -861,9 +861,9 @@ export default function DashboardScreen() {
         [name]: value,
         ...(name === "preferredDegree"
           ? {
-            twelfthCutoff: calculateCutoff(twelfthSubjects, value),
-            twelfthTotalMarks: calc12thTotal().total ? String(calc12thTotal().total) : "",
-            twelfthPercentage: calc12thTotal().total && calc12thTotal().max
+            TwelfthCutoff: calculateCutoff(TwelfthSubjects, value),
+            TwelfthTotalMarks: calc12thTotal().total ? String(calc12thTotal().total) : "",
+            TwelfthPercentage: calc12thTotal().total && calc12thTotal().max
               ? ((calc12thTotal().total / calc12thTotal().max) * 100).toFixed(2)
               : "",
           }
@@ -872,7 +872,7 @@ export default function DashboardScreen() {
     }
   };
 
-  function schoolAddressField(name: "tenthSchoolAddress" | "eleventhSchoolAddress" | "twelfthSchoolAddress", grade: string) {
+  function schoolAddressField(name: "tenthSchoolAddress" | "eleventhSchoolAddress" | "TwelfthSchoolAddress", grade: string) {
     return (
       <div className="sm:col-span-2 lg:col-span-4">
         <label htmlFor={name} className="block text-xs font-heading font-bold text-black">{grade} School Address/{grade === "10th" ? "10ஆம்" : grade === "11th" ? "11ஆம்" : "12ஆம்"} வகுப்பு பள்ளி முகவரி <span className="text-red-500">*</span></label>
@@ -918,7 +918,7 @@ export default function DashboardScreen() {
       formData?: Partial<typeof formData>;
       siblings?: typeof siblings;
       eleventhSubjects?: typeof eleventhSubjects;
-      twelfthSubjects?: typeof twelfthSubjects;
+      TwelfthSubjects?: typeof TwelfthSubjects;
       tenthSubjects?: typeof tenthSubjects;
       activeTab?: ApplicationTabType;
     } | null = null;
@@ -985,7 +985,7 @@ export default function DashboardScreen() {
 
         if (localDraft?.siblings) setSiblings(localDraft.siblings);
         if (localDraft?.eleventhSubjects) setEleventhSubjects(localDraft.eleventhSubjects);
-        if (localDraft?.twelfthSubjects) setTwelfthSubjects(localDraft.twelfthSubjects);
+        if (localDraft?.TwelfthSubjects) setTwelfthSubjects(localDraft.TwelfthSubjects);
         if (localDraft?.tenthSubjects) setTenthSubjects(localDraft.tenthSubjects);
         if (localDraft?.activeTab && tabOrder.includes(localDraft.activeTab)) setActiveTab(localDraft.activeTab);
 
@@ -993,7 +993,7 @@ export default function DashboardScreen() {
           const d = res.data;
           if (!localDraft?.siblings && d.siblings && d.siblings.length > 0) setSiblings(d.siblings);
           if (Array.isArray(d.eleventhSubjects) && d.eleventhSubjects.length && (d.status !== "draft" || !localDraft?.eleventhSubjects)) setEleventhSubjects(d.eleventhSubjects);
-          if (!localDraft?.twelfthSubjects && d.twelfthSubjects && d.twelfthSubjects.length > 0) setTwelfthSubjects(d.twelfthSubjects);
+          if (!localDraft?.TwelfthSubjects && d.TwelfthSubjects && d.TwelfthSubjects.length > 0) setTwelfthSubjects(d.TwelfthSubjects);
           if (Array.isArray(d.tenthSubjects) && d.tenthSubjects.length && (d.status !== "draft" || !localDraft?.tenthSubjects)) setTenthSubjects(d.tenthSubjects);
           const owner = getDraftOwnerKey();
           if (d.status && d.status !== "draft") {
@@ -1119,7 +1119,7 @@ export default function DashboardScreen() {
             orientationEndAt: s.orientationEndAt || s.orientation_end_at || prev.orientationEndAt,
           }));
         }
-      } catch {}
+      } catch { }
     }, 15000);
     return () => clearInterval(timer);
   }, [applicationStatusData.status]);
@@ -1140,7 +1140,7 @@ export default function DashboardScreen() {
           formData,
           siblings,
           eleventhSubjects,
-          twelfthSubjects,
+          TwelfthSubjects,
           tenthSubjects,
           activeTab,
         })
@@ -1148,7 +1148,7 @@ export default function DashboardScreen() {
     } catch (err) {
       console.warn("Could not save application draft:", err);
     }
-  }, [formData, siblings, tenthSubjects, eleventhSubjects, twelfthSubjects, activeTab]);
+  }, [formData, siblings, tenthSubjects, eleventhSubjects, TwelfthSubjects, activeTab]);
 
   const handleOpenReview = (e: React.FormEvent) => {
     e.preventDefault();
@@ -1167,7 +1167,7 @@ export default function DashboardScreen() {
     try {
       const tenth = calcTenthTotal();
       const eleventh = calc11thTotal();
-      const twelfth = calc12thTotal();
+      const Twelfth = calc12thTotal();
       const res = await applicationApi.submitApplication({
         ...formData,
         tenthMaxMarks: tenth.max,
@@ -1176,13 +1176,13 @@ export default function DashboardScreen() {
         eleventhMaxMarks: eleventh.max,
         eleventhTotalMarks: String(eleventh.total),
         eleventhPercentage: eleventh.max ? ((eleventh.total / eleventh.max) * 100).toFixed(2) : "",
-        twelfthMaxMarks: twelfth.max,
-        twelfthTotalMarks: String(twelfth.total),
-        twelfthPercentage: twelfth.max ? ((twelfth.total / twelfth.max) * 100).toFixed(2) : "",
+        TwelfthMaxMarks: Twelfth.max,
+        TwelfthTotalMarks: String(Twelfth.total),
+        TwelfthPercentage: Twelfth.max ? ((Twelfth.total / Twelfth.max) * 100).toFixed(2) : "",
         siblings,
         tenthSubjects,
         eleventhSubjects,
-        twelfthSubjects,
+        TwelfthSubjects,
       });
       if (!res.success) throw new Error(res.message || "Application submission failed.");
       if (res.alreadySubmitted) {
@@ -1343,7 +1343,7 @@ export default function DashboardScreen() {
               <div className="bg-white border border-black/15 rounded-lg p-4.5 space-y-1.5">
                 {cutoffSummary}
                 <p className="text-[11px] text-black/65">
-                  {formData.twelfthPercentage ? `${formData.twelfthPercentage}% Score` : "Marks recorded"}
+                  {formData.TwelfthPercentage ? `${formData.TwelfthPercentage}% Score` : "Marks recorded"}
                 </p>
               </div>
 
@@ -1420,59 +1420,59 @@ export default function DashboardScreen() {
 
             {/* Phase 3 Video Call Interview Live Meeting Card for New Student */}
             {applicationStatusData.status === "video_interview_in_progress" && (
-                <div className="bg-brand/10 border-2 border-brand/80 rounded-xl p-6 sm:p-7 space-y-4 animate-in fade-in duration-200">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="flex items-start sm:items-center gap-3.5">
-                      <div className="w-12 h-12 rounded-lg bg-black text-white flex items-center justify-center shrink-0 shadow-sm">
-                        <VideoCameraIcon className="w-7 h-7 stroke-[2.2]" />
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="px-2.5 py-0.5 rounded-md bg-brand/15 text-black text-[11px] font-bold uppercase tracking-wider border border-brand/60">
-                            Phase 3 Active
-                          </span>
-                          <span className="text-xs text-black/65 font-medium">Virtual Advisory Panel</span>
-                        </div>
-                        <h3 className="text-base sm:text-lg font-heading font-bold text-black mt-0.5">
-                          Your Google Meet Video Interview is Scheduled!
-                        </h3>
-                        <p className="text-xs text-black mt-0.5">
-                          Congratulations on clearing Physical Verification! Please join the Google Meet call below at your scheduled time.
-                        </p>
-                      </div>
+              <div className="bg-brand/10 border-2 border-brand/80 rounded-xl p-6 sm:p-7 space-y-4 animate-in fade-in duration-200">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="flex items-start sm:items-center gap-3.5">
+                    <div className="w-12 h-12 rounded-lg bg-black text-white flex items-center justify-center shrink-0 shadow-sm">
+                      <VideoCameraIcon className="w-7 h-7 stroke-[2.2]" />
                     </div>
-
-                    <div className="flex items-center gap-2.5 shrink-0 self-end sm:self-center">
-                      <a
-                        href={applicationStatusData.videoInterviewLink || (formData as any).video_interview_link || "https://meet.google.com"}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 px-6 py-3 bg-black hover:bg-black text-white text-xs sm:text-sm font-heading font-bold uppercase tracking-wider rounded-lg shadow-sm hover:shadow-sm transition cursor-pointer"
-                      >
-                        <VideoCameraIcon className="w-5 h-5 stroke-[2.5]" />
-                        <span>Join Google Meet</span>
-                      </a>
+                    <div>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="px-2.5 py-0.5 rounded-md bg-brand/15 text-black text-[11px] font-bold uppercase tracking-wider border border-brand/60">
+                          Phase 3 Active
+                        </span>
+                        <span className="text-xs text-black/65 font-medium">Virtual Advisory Panel</span>
+                      </div>
+                      <h3 className="text-base sm:text-lg font-heading font-bold text-black mt-0.5">
+                        Your Google Meet Video Interview is Scheduled!
+                      </h3>
+                      <p className="text-xs text-black mt-0.5">
+                        Congratulations on clearing Physical Verification! Please join the Google Meet call below at your scheduled time.
+                      </p>
                     </div>
                   </div>
 
-                  <div className="p-3.5 bg-white/90 rounded-lg border border-brand/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="font-bold text-black shrink-0">Meeting Link:</span>
-                      <a
-                        href={applicationStatusData.videoInterviewLink || (formData as any).video_interview_link || "https://meet.google.com"}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-mono text-black hover:text-black underline truncate block"
-                      >
-                        {applicationStatusData.videoInterviewLink || (formData as any).video_interview_link || "https://meet.google.com/mtr-vid-room"}
-                      </a>
-                    </div>
-                    <span className="text-[11px] text-black/65 font-medium shrink-0">
-                      Camera & microphone required
-                    </span>
+                  <div className="flex items-center gap-2.5 shrink-0 self-end sm:self-center">
+                    <a
+                      href={applicationStatusData.videoInterviewLink || (formData as any).video_interview_link || "https://meet.google.com"}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-6 py-3 bg-black hover:bg-black text-white text-xs sm:text-sm font-heading font-bold uppercase tracking-wider rounded-lg shadow-sm hover:shadow-sm transition cursor-pointer"
+                    >
+                      <VideoCameraIcon className="w-5 h-5 stroke-[2.5]" />
+                      <span>Join Google Meet</span>
+                    </a>
                   </div>
                 </div>
-              )}
+
+                <div className="p-3.5 bg-white/90 rounded-lg border border-brand/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="font-bold text-black shrink-0">Meeting Link:</span>
+                    <a
+                      href={applicationStatusData.videoInterviewLink || (formData as any).video_interview_link || "https://meet.google.com"}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-mono text-black hover:text-black underline truncate block"
+                    >
+                      {applicationStatusData.videoInterviewLink || (formData as any).video_interview_link || "https://meet.google.com/mtr-vid-room"}
+                    </a>
+                  </div>
+                  <span className="text-[11px] text-black/65 font-medium shrink-0">
+                    Camera & microphone required
+                  </span>
+                </div>
+              </div>
+            )}
 
             {/* 3. Main Two-Column Layout: Live Selection Flow Tracker & Application Summary */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -1761,10 +1761,10 @@ export default function DashboardScreen() {
                                   {!isLast && (
                                     <div
                                       className={`w-[3.5px] min-h-[52px] sm:min-h-[58px] transition-all duration-300 ${step.completed
-                                          ? "bg-black"
-                                          : step.isRejected
-                                            ? "bg-brand/30"
-                                            : "bg-black/10"
+                                        ? "bg-black"
+                                        : step.isRejected
+                                          ? "bg-brand/30"
+                                          : "bg-black/10"
                                         }`}
                                     />
                                   )}
@@ -1955,10 +1955,10 @@ export default function DashboardScreen() {
                 <div className="bg-black/5 border border-black/15 rounded-lg p-3.5 space-y-1">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-black/65 block">12th Total</span>
                   <strong className="text-black font-heading font-bold text-lg">
-                    {formData.twelfthTotalMarks || calc12thTotal().total || "—"}
+                    {formData.TwelfthTotalMarks || calc12thTotal().total || "—"}
                   </strong>
                   <span className="text-[10px] text-black/65 block">
-                    {formData.twelfthPercentage ? `${formData.twelfthPercentage}% Score` : "Score Recorded"}
+                    {formData.TwelfthPercentage ? `${formData.TwelfthPercentage}% Score` : "Score Recorded"}
                   </span>
                 </div>
 
@@ -2381,7 +2381,7 @@ export default function DashboardScreen() {
                       <div className="flex items-center gap-2">
                         {cutoffSummary}
                         <span className="text-black font-mono font-bold text-xs bg-brand/15 px-2.5 py-0.5 rounded-md border border-brand/60">
-                          Total: {formData.twelfthTotalMarks || calc12thTotal().total} / {calc12thTotal().max || 600}
+                          Total: {formData.TwelfthTotalMarks || calc12thTotal().total} / {calc12thTotal().max || 600}
                         </span>
                       </div>
                     </div>
@@ -2389,19 +2389,19 @@ export default function DashboardScreen() {
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
                       <div>
                         <span className="text-[11px] text-black/65 block uppercase">12th School Name</span>
-                        <strong className="text-black">{formData.twelfthSchool || "—"}</strong>
+                        <strong className="text-black">{formData.TwelfthSchool || "—"}</strong>
                       </div>
                       <div>
                         <span className="text-[11px] text-black/65 block uppercase">Board of Examination</span>
-                        <strong className="text-black">{formData.twelfthBoard || "State Board"}</strong>
+                        <strong className="text-black">{formData.TwelfthBoard || "State Board"}</strong>
                       </div>
                       <div>
                         <span className="text-[11px] text-black/65 block uppercase">Year of Passing</span>
-                        <strong className="text-black">{formData.twelfthYear || "—"}</strong>
+                        <strong className="text-black">{formData.TwelfthYear || "—"}</strong>
                       </div>
                       <div>
                         <span className="text-[11px] text-black/65 block uppercase">Stream / Group</span>
-                        <strong className="text-black">{formData.twelfthStream || "—"}</strong>
+                        <strong className="text-black">{formData.TwelfthStream || "—"}</strong>
                       </div>
                       <div>
                         <span className="text-[11px] text-black/65 block uppercase">Medium of Instruction</span>
@@ -2409,12 +2409,12 @@ export default function DashboardScreen() {
                       </div>
                       <div className="sm:col-span-3">
                         <span className="text-[11px] text-black/65 block uppercase">School Address / District</span>
-                        <strong className="text-black">{formData.twelfthSchoolAddress || "—"}</strong>
+                        <strong className="text-black">{formData.TwelfthSchoolAddress || "—"}</strong>
                       </div>
                     </div>
 
                     {/* 12th Subject Marks Table */}
-                    {twelfthSubjects.length > 0 && (
+                    {TwelfthSubjects.length > 0 && (
                       <div className="overflow-x-auto pt-2">
                         <table className="w-full text-left text-xs border border-black/15 rounded-lg overflow-hidden">
                           <thead className="bg-black/5 text-black font-bold uppercase text-[11px]">
@@ -2425,7 +2425,7 @@ export default function DashboardScreen() {
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-black/15">
-                            {twelfthSubjects.map((sub, i) => (
+                            {TwelfthSubjects.map((sub, i) => (
                               <tr key={sub.id || i} className="hover:bg-black/5">
                                 <td className="py-2 px-3 text-black font-medium">{sub.subjectName || `Subject ${i + 1}`}</td>
                                 <td className="py-2 px-3 text-center text-black/65">{sub.maxMarks}</td>
@@ -2956,29 +2956,29 @@ export default function DashboardScreen() {
                       <div className="flex items-center justify-between font-bold text-black text-xs uppercase tracking-wider border-b border-black/15 pb-1.5">
                         <span>12th Standard (HSC Plus Two)</span>
                         <span className="text-black font-mono text-xs font-bold">
-                          Total: {formData.twelfthTotalMarks || calc12thTotal().total}
+                          Total: {formData.TwelfthTotalMarks || calc12thTotal().total}
                         </span>
                       </div>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                         <div>
                           <span className="text-[11px] text-black/65 block uppercase">12th School Name</span>
-                          <strong className="text-black">{formData.twelfthSchool || "-"}</strong>
+                          <strong className="text-black">{formData.TwelfthSchool || "-"}</strong>
                         </div>
                         <div>
                           <span className="block text-[11px] uppercase text-black/65">12th School Address</span>
-                          <strong>{formData.twelfthSchoolAddress || "-"}</strong>
+                          <strong>{formData.TwelfthSchoolAddress || "-"}</strong>
                         </div>
                         <div>
                           <span className="text-[11px] text-black/65 block uppercase">12th Board</span>
-                          <strong className="text-black">{formData.twelfthBoard || "-"}</strong>
+                          <strong className="text-black">{formData.TwelfthBoard || "-"}</strong>
                         </div>
                         <div>
                           <span className="text-[11px] text-black/65 block uppercase">12th Passing Year</span>
-                          <strong className="text-black">{formData.twelfthYear || "-"}</strong>
+                          <strong className="text-black">{formData.TwelfthYear || "-"}</strong>
                         </div>
                         <div>
                           <span className="text-[11px] text-black/65 block uppercase">12th Group</span>
-                          <strong className="text-black">{formData.twelfthStream || "-"}</strong>
+                          <strong className="text-black">{formData.TwelfthStream || "-"}</strong>
                         </div>
                       </div>
 
@@ -2994,7 +2994,7 @@ export default function DashboardScreen() {
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-black/15">
-                            {twelfthSubjects.map((sub, i) => (
+                            {TwelfthSubjects.map((sub, i) => (
                               <tr key={sub.id || i} className="hover:bg-black/5">
                                 <td className="py-2 px-3 text-black font-medium">{sub.subjectName || `Subject ${i + 1}`}</td>
                                 <td className="py-2 px-3 text-center text-black/65">{sub.maxMarks}</td>
@@ -4214,8 +4214,8 @@ export default function DashboardScreen() {
                             </label>
                             <input
                               type="text"
-                              name="twelfthSchool"
-                              value={formData.twelfthSchool}
+                              name="TwelfthSchool"
+                              value={formData.TwelfthSchool}
                               onChange={handleChange}
                               placeholder="Enter 12th school name"
                               className="w-full mt-1 bg-white border border-black/15 rounded-md px-3 py-2 text-xs sm:text-sm text-black focus:outline-none focus:border-brand"
@@ -4228,8 +4228,8 @@ export default function DashboardScreen() {
                             </label>
                             <input
                               type="text"
-                              name="twelfthYear"
-                              value={formData.twelfthYear}
+                              name="TwelfthYear"
+                              value={formData.TwelfthYear}
                               onChange={handleChange}
                               placeholder="e.g., 2025"
                               className="w-full mt-1 bg-white border border-black/15 rounded-md px-3 py-2 text-xs sm:text-sm text-black focus:outline-none focus:border-brand"
@@ -4242,8 +4242,8 @@ export default function DashboardScreen() {
                             </label>
                             <input
                               type="text"
-                              name="twelfthStream"
-                              value={formData.twelfthStream}
+                              name="TwelfthStream"
+                              value={formData.TwelfthStream}
                               onChange={handleChange}
                               placeholder="e.g., Bio-Maths / CS / Commerce"
                               className="w-full mt-1 bg-white border border-black/15 rounded-md px-3 py-2 text-xs sm:text-sm text-black focus:outline-none focus:border-brand"
@@ -4255,8 +4255,8 @@ export default function DashboardScreen() {
                               12th Board/12ஆம் வகுப்பு வாரியம் <span className="text-red-500">*</span>
                             </label>
                             <select
-                              name="twelfthBoard"
-                              value={formData.twelfthBoard}
+                              name="TwelfthBoard"
+                              value={formData.TwelfthBoard}
                               onChange={handleChange}
                               className="w-full mt-1 bg-white border border-black/15 rounded-md px-3 py-2 text-xs sm:text-sm text-black focus:outline-none focus:border-brand"
                             >
@@ -4265,7 +4265,7 @@ export default function DashboardScreen() {
                               <option value="ICSE / ISC">ICSE / ISC</option>
                             </select>
                           </div>
-                          {schoolAddressField("twelfthSchoolAddress", "12th")}
+                          {schoolAddressField("TwelfthSchoolAddress", "12th")}
                         </div>
 
                         {/* Subject-wise marks */}
@@ -4291,7 +4291,7 @@ export default function DashboardScreen() {
                           </div>
 
                           <div className="space-y-2">
-                            {twelfthSubjects.map((sub, idx) => (
+                            {TwelfthSubjects.map((sub, idx) => (
                               <div
                                 key={sub.id}
                                 className="bg-white border border-black/15 rounded-md p-3 sm:p-2.5 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-3 items-center"
@@ -4337,7 +4337,7 @@ export default function DashboardScreen() {
                                 </div>
 
                                 <div className="sm:col-span-1 flex justify-center">
-                                  {twelfthSubjects.length > 1 && (
+                                  {TwelfthSubjects.length > 1 && (
                                     <button
                                       type="button"
                                       onClick={() => handleRemove12thSubject(sub.id)}
@@ -4374,15 +4374,15 @@ export default function DashboardScreen() {
                                     Engineering Cut-off
                                   </span>
                                   <span className="font-mono font-bold text-xs text-black">
-                                    {calculateEngineeringCutoff(twelfthSubjects)
-                                      ? `${calculateEngineeringCutoff(twelfthSubjects)} / 200`
+                                    {calculateEngineeringCutoff(TwelfthSubjects)
+                                      ? `${calculateEngineeringCutoff(TwelfthSubjects)} / 200`
                                       : "— / 200"}
                                   </span>
                                 </div>
                               </div>
 
                               {/* Paramedical Cutoff (Only displayed for students with Biology/Botany/Zoology) */}
-                              {!isComputerScienceStudent(twelfthSubjects) && (
+                              {!isComputerScienceStudent(TwelfthSubjects) && (
                                 <div className="flex items-center gap-2 bg-brand/15 border border-brand/60 px-3 py-1.5 rounded-md">
                                   <span className="w-2 h-2 rounded-full bg-black" />
                                   <div className="flex flex-col">
@@ -4390,8 +4390,8 @@ export default function DashboardScreen() {
                                       Paramedical Cut-off
                                     </span>
                                     <span className="font-mono font-bold text-xs text-black">
-                                      {calculateParamedicalCutoff(twelfthSubjects)
-                                        ? `${calculateParamedicalCutoff(twelfthSubjects)} / 200`
+                                      {calculateParamedicalCutoff(TwelfthSubjects)
+                                        ? `${calculateParamedicalCutoff(TwelfthSubjects)} / 200`
                                         : "— / 200"}
                                     </span>
                                   </div>
