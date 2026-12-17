@@ -202,6 +202,7 @@ export default function DashboardScreen() {
     secondBranch: "",
     preferredCollegeLocation: "",
     hostelRequired: "Yes",
+    sevenPointFiveEligible: false,
     careerGoal: "",
 
     // H. Document Uploads
@@ -1858,6 +1859,10 @@ export default function DashboardScreen() {
                       <strong className="text-black text-right">{formData.firstGraduate || "Yes"}</strong>
                     </div>
                     <div className="flex justify-between items-center py-1 border-b border-black/15">
+                      <span className="text-black/65">7.5% Eligibility</span>
+                      <strong className="text-black text-right">{formData.sevenPointFiveEligible ? "Yes" : "No"}</strong>
+                    </div>
+                    <div className="flex justify-between items-center py-1 border-b border-black/15">
                       <span className="text-black/65">Community</span>
                       <strong className="text-black text-right">{formData.community || "—"}</strong>
                     </div>
@@ -2449,6 +2454,10 @@ export default function DashboardScreen() {
                         <strong className="text-black">{formData.firstGraduate || "Yes"}</strong>
                       </div>
                       <div>
+                        <span className="text-[11px] text-black/65 block uppercase font-medium">7.5% Eligibility Criteria</span>
+                        <strong className="text-black">{formData.sevenPointFiveEligible ? "Yes" : "No"}</strong>
+                      </div>
+                      <div>
                         <span className="text-[11px] text-black/65 block uppercase font-medium">Preferred Degree</span>
                         <strong className="text-black">{formData.preferredDegree || "—"}</strong>
                       </div>
@@ -3010,6 +3019,10 @@ export default function DashboardScreen() {
                         <div>
                           <span className="text-[11px] text-black/65 block uppercase">First-Gen Graduate</span>
                           <strong className="text-black">{formData.firstGraduate || "Yes"}</strong>
+                        </div>
+                        <div>
+                          <span className="text-[11px] text-black/65 block uppercase">7.5% Eligibility</span>
+                          <strong className="text-black">{formData.sevenPointFiveEligible ? "Yes" : "No"}</strong>
                         </div>
                         <div>
                           <span className="text-[11px] text-black/65 block uppercase">Preferred Degree</span>
@@ -4496,6 +4509,26 @@ export default function DashboardScreen() {
                               <option value="Yes">Yes - Hostel accommodation required</option>
                               <option value="No">No - Day scholar from home</option>
                             </select>
+                          </div>
+
+                          <div className="sm:col-span-2 lg:col-span-4 pt-1">
+                            <label className="flex items-start gap-3 p-3.5 rounded-md bg-white border border-black/15 cursor-pointer hover:border-brand transition">
+                              <input
+                                type="checkbox"
+                                name="sevenPointFiveEligible"
+                                checked={Boolean(formData.sevenPointFiveEligible)}
+                                onChange={handleChange}
+                                className="w-4 h-4 rounded border-black/15 bg-white text-black focus:ring-0 accent-black cursor-pointer mt-0.5 shrink-0"
+                              />
+                              <div className="text-xs leading-relaxed">
+                                <span className="font-heading font-bold text-black block">
+                                  7.5% Eligibility Criteria / 7.5% அரசுப் பள்ளி இடஒதுக்கீடு தகுதி
+                                </span>
+                                <span className="text-black/65">
+                                  Check this box if you studied in a Tamil Nadu Government School (6th to 12th standard) and are eligible under the 7.5% preferential quota.
+                                </span>
+                              </div>
+                            </label>
                           </div>
                         </div>
                       </div>
