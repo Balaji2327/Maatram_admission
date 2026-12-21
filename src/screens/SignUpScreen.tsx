@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import PortalAuthLayout from "../components/PortalAuthLayout";
 import { useRouter } from "next/navigation";
 import {
   UserIcon,
@@ -20,6 +20,7 @@ const pendingKey = "maatramPendingSignup";
 
 export default function SignUpScreen() {
   const router = useRouter();
+  const flightRef = useRef<() => Promise<void>>(null);
   const signupAttempt = useRef<string | null>(null);
   const [formData, setFormData] = useState({
     fullName: "",
@@ -117,6 +118,8 @@ export default function SignUpScreen() {
       const result = await authApi.verifyOtp({ type: "signup", channel: "email", email: pending.email, challengeId: pending.challengeId, token: code });
       if (!result.success) throw new Error(result.message || "Could not verify the code.");
       sessionStorage.removeItem(pendingKey);
+      await flightRef.current?.();
+      if (!flightRef.current) return;
       router.replace("/login?registered=true&email=" + encodeURIComponent(pending.email));
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : "Could not verify the code.");
@@ -194,101 +197,88 @@ export default function SignUpScreen() {
   };
 
   return (
-    <main className="portal-entry min-h-screen w-full bg-white text-black flex items-center justify-center p-4 sm:p-6 lg:p-8 font-primary selection:bg-brand selection:text-black relative overflow-hidden">
-      {/* Soft warm ambient blur in background */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[550px] bg-brand/15 rounded-full blur-[140px] pointer-events-none" />
-
-      {/* Expanded Centered White Card */}
-      <div className="w-full max-w-lg bg-white border border-black/15 rounded-xl p-6 sm:p-8 md:p-10 shadow-sm relative z-10 transition-all duration-300">
-        
-        {/* Brand Logo */}
-        <div className="flex justify-center mb-4">
-          <Link href="/" className="group transition-transform cursor-pointer focus:outline-none">
-            <Image
-              src="/assets/images/logo.png"
-              alt="Maatram Foundation"
-              width={160}
-              height={80}
-              priority
-              className="h-14 w-auto object-contain transition-opacity group-hover:opacity-90"
-            />
-          </Link>
-        </div>
-
-        <h1 className="font-heading font-bold text-2xl sm:text-3xl text-black tracking-tight text-center">
-          Student Registration
-        </h1>
-        <p className="font-primary text-xs sm:text-sm text-black leading-relaxed mt-1.5 text-center">
-          {pending || sending ? <>Enter the six-digit code for <strong>{pending?.email || formData.email.trim()}</strong>.</> : "Create your student account to apply for higher education support."}
+    <PortalAuthLayout
+      compact
+      flightRef={flightRef}
+      heading="Apply for support"
+      description="Start your higher education application, save your progress and track its status."
+    >
+      <h1 id="auth-title" className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
+        {pending || sending ? "Verify your email" : "Create account"}
+      </h1>
+      {(pending || sending) && (
+        <p className="mt-3 text-sm leading-relaxed [overflow-wrap:anywhere]">
+          Enter the six-digit code sent to <strong>{pending?.email || formData.email.trim()}</strong>.
         </p>
+      )}
 
-        {errorMessage && (
-          <div role="alert" className="mt-4 p-3 bg-brand/15 border border-brand/60 rounded-md text-xs text-black font-medium">
-            {errorMessage}
-          </div>
-        )}
+      {errorMessage && (
+        <div role="alert" className="mt-4 p-3 bg-brand/15 border border-brand/60 rounded-md text-xs text-black font-medium">
+          {errorMessage}
+        </div>
+      )}
 
-        {pending || sending ? (
-          <form onSubmit={verifyCode} className="mt-5 space-y-4">
-            <fieldset>
-              <legend className="text-sm font-heading font-bold">Email verification code</legend>
-              <div className="mt-2 grid grid-cols-6 gap-2">
-                {digits.map((digit, index) => (
-                  <input key={index} ref={el => { inputs.current[index] = el; }}
-                    type="text" inputMode="numeric" pattern="[0-9]" required
-                    aria-label={`Digit ${index + 1} of 6`}
-                    autoComplete={index === 0 ? "one-time-code" : "off"} autoFocus={index === 0}
-                    value={digit} onFocus={event => event.target.select()}
-                    onChange={event => enterDigits(index, event.target.value)}
-                    onPaste={event => {
+      {pending || sending ? (
+        <form onSubmit={verifyCode} className="mt-5 space-y-4">
+          <fieldset>
+            <legend className="text-sm font-heading font-bold">Email verification code</legend>
+            <div className="mt-2 grid grid-cols-6 gap-2">
+              {digits.map((digit, index) => (
+                <input key={index} ref={el => { inputs.current[index] = el; }}
+                  type="text" inputMode="numeric" pattern="[0-9]" required
+                  aria-label={`Digit ${index + 1} of 6`}
+                  autoComplete={index === 0 ? "one-time-code" : "off"} autoFocus={index === 0}
+                  value={digit} onFocus={event => event.target.select()}
+                  onChange={event => enterDigits(index, event.target.value)}
+                  onPaste={event => {
+                    event.preventDefault();
+                    enterDigits(index, event.clipboardData.getData("text"));
+                  }}
+                  onKeyDown={event => {
+                    if (/^[0-9]$/.test(event.key) && !event.ctrlKey && !event.metaKey && !event.altKey) {
                       event.preventDefault();
-                      enterDigits(index, event.clipboardData.getData("text"));
-                    }}
-                    onKeyDown={event => {
-                      if (/^[0-9]$/.test(event.key) && !event.ctrlKey && !event.metaKey && !event.altKey) {
-                        event.preventDefault();
-                        enterDigits(index, event.key);
-                      } else if (event.key === "Backspace" && !digit && index > 0) {
-                        event.preventDefault();
-                        enterDigits(index - 1, "");
-                        inputs.current[index - 1]?.focus();
-                      } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-                        event.preventDefault();
-                        inputs.current[index + (event.key === "ArrowLeft" ? -1 : 1)]?.focus();
-                      }
-                    }}
-                    className="min-w-0 h-12 w-full rounded-md border border-black/25 text-center font-mono text-xl focus:outline-brand" />
-                ))}
-              </div>
-            </fieldset>
-            {sending && <p role="status" className="text-sm">Requesting your verification email…</p>}
-            {notice && <p role="status" className="text-sm">{notice}</p>}
-            <button type="submit" disabled={code.length !== 6 || isSubmitting || resending}
-              className="w-full rounded-md bg-brand py-3 font-heading font-bold disabled:opacity-60">
-              {sending ? "Requesting code…" : isSubmitting ? "Verifying…" : "Verify and create account"}
-            </button>
-            <div className="flex flex-wrap justify-between gap-3 text-sm">
-              <button type="button" disabled={isSubmitting || resending} className="underline"
-                onClick={() => {
-                  signupAttempt.current = null;
-                  sessionStorage.removeItem(pendingKey);
-                  if (pending) setFormData(previous => ({ ...previous, email: pending.email }));
-                  setPending(null);
-                  setDigits(Array(6).fill(""));
-                  setErrorMessage("");
-                  setNotice("");
-                }}>Edit registration details</button>
-              <button type="button" disabled={secondsLeft > 0 || resending || isSubmitting} onClick={resendCode}
-                className="font-semibold disabled:opacity-60">
-                {resending ? "Sending?" : secondsLeft ? "Resend in " + secondsLeft + "s" : "Resend code"}
-              </button>
+                      enterDigits(index, event.key);
+                    } else if (event.key === "Backspace" && !digit && index > 0) {
+                      event.preventDefault();
+                      enterDigits(index - 1, "");
+                      inputs.current[index - 1]?.focus();
+                    } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+                      event.preventDefault();
+                      inputs.current[index + (event.key === "ArrowLeft" ? -1 : 1)]?.focus();
+                    }
+                  }}
+                  className="min-w-0 h-12 w-full rounded-md border border-black/25 text-center font-mono text-xl focus:outline-brand" />
+              ))}
             </div>
-          </form>
-        ) : (
-        <form onSubmit={handleSignUp} className="mt-5 space-y-4" autoComplete="off">
+          </fieldset>
+          {sending && <p role="status" className="text-sm">Requesting your verification email…</p>}
+          {notice && <p role="status" className="text-sm">{notice}</p>}
+          <button type="submit" disabled={code.length !== 6 || isSubmitting || resending}
+            className="w-full rounded-lg bg-brand py-3.5 font-heading font-bold disabled:opacity-60">
+            {sending ? "Requesting code…" : isSubmitting ? "Verifying…" : "Verify and create account"}
+          </button>
+          <div className="flex flex-wrap justify-between gap-3 text-sm">
+            <button type="button" disabled={isSubmitting || resending} className="underline"
+              onClick={() => {
+                signupAttempt.current = null;
+                sessionStorage.removeItem(pendingKey);
+                if (pending) setFormData(previous => ({ ...previous, email: pending.email }));
+                setPending(null);
+                setDigits(Array(6).fill(""));
+                setErrorMessage("");
+                setNotice("");
+              }}>Edit registration details</button>
+            <button type="button" disabled={secondsLeft > 0 || resending || isSubmitting} onClick={resendCode}
+              className="font-semibold disabled:opacity-60">
+              {resending ? "Sending?" : secondsLeft ? "Resend in " + secondsLeft + "s" : "Resend code"}
+            </button>
+          </div>
+        </form>
+      ) : (
+        <form onSubmit={handleSignUp} className="mt-4 space-y-2 md:space-y-[clamp(0.375rem,1.4dvh,0.75rem)]" autoComplete="off">
           {/* Field 1: Full Name */}
           <div>
-            <label className="block text-xs font-heading font-bold text-black tracking-wide">
+            <label htmlFor="fullName" className="block text-sm font-semibold">
               Student Full Name
             </label>
             <div className="relative mt-1.5">
@@ -298,18 +288,19 @@ export default function SignUpScreen() {
               <input
                 type="text"
                 name="fullName"
+                id="fullName"
                 value={formData.fullName}
                 onChange={handleChange}
                 required
                 placeholder="e.g., Ananya Raman"
-                className="w-full bg-black/5 border border-black/15 rounded-md pl-10 pr-4 py-3 text-black placeholder-black/65 text-xs sm:text-sm focus:outline-none focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/40 transition font-primary"
+                className="w-full bg-white border border-black/25 rounded-lg pl-10 pr-4 py-2.5 text-black placeholder-black/50 text-base sm:text-sm focus:outline-none focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/40 transition font-primary"
               />
             </div>
           </div>
 
           {/* Field 2: Mobile Number */}
           <div>
-            <label className="block text-xs font-heading font-bold text-black tracking-wide">
+            <label htmlFor="mobileNumber" className="block text-sm font-semibold">
               Mobile Number
             </label>
             <div className="relative mt-1.5">
@@ -319,19 +310,20 @@ export default function SignUpScreen() {
               <input
                 type="tel"
                 name="mobileNumber"
+                id="mobileNumber"
                 value={formData.mobileNumber}
                 onChange={handleChange}
                 required
                 placeholder="+91 98765 43210"
-                className="w-full bg-black/5 border border-black/15 rounded-md pl-10 pr-4 py-3 text-black placeholder-black/65 text-xs sm:text-sm focus:outline-none focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/40 transition font-primary"
+                className="w-full bg-white border border-black/25 rounded-lg pl-10 pr-4 py-2.5 text-black placeholder-black/50 text-base sm:text-sm focus:outline-none focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/40 transition font-primary"
               />
             </div>
           </div>
 
           {/* Field 3: Email Address */}
           <div>
-            <label className="block text-xs font-heading font-bold text-black tracking-wide">
-              Email Address
+            <label htmlFor="email" className="block text-sm font-semibold">
+              Email ID
             </label>
             <div className="relative mt-1.5">
               <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
@@ -340,18 +332,19 @@ export default function SignUpScreen() {
               <input
                 type="email"
                 name="email"
+                id="email"
                 value={formData.email}
                 onChange={handleChange}
                 required
-                placeholder="scholar.name@example.com"
-                className="w-full bg-black/5 border border-black/15 rounded-md pl-10 pr-4 py-3 text-black placeholder-black/65 text-xs sm:text-sm focus:outline-none focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/40 transition font-primary"
+                placeholder="Email ID"
+                className="w-full bg-white border border-black/25 rounded-lg pl-10 pr-4 py-2.5 text-black placeholder-black/50 text-base sm:text-sm focus:outline-none focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/40 transition font-primary"
               />
             </div>
           </div>
 
           {/* Field 4: Password */}
           <div>
-            <label className="block text-xs font-heading font-bold text-black tracking-wide">
+            <label htmlFor="password" className="block text-sm font-semibold">
               Create Password
             </label>
             <div className="relative mt-1.5">
@@ -361,12 +354,13 @@ export default function SignUpScreen() {
               <input
                 type={showPassword ? "text" : "password"}
                 name="password"
+                id="password"
                 value={formData.password}
                 onChange={handleChange}
                 required
                 minLength={6}
                 placeholder="At least 6 characters"
-                className="w-full bg-black/5 border border-black/15 rounded-md pl-10 pr-10 py-3 text-black placeholder-black/65 text-xs sm:text-sm focus:outline-none focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/40 transition font-primary"
+                className="w-full bg-white border border-black/25 rounded-lg pl-10 pr-10 py-2.5 text-black placeholder-black/50 text-base sm:text-sm focus:outline-none focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/40 transition font-primary"
               />
               <button
                 type="button"
@@ -381,7 +375,7 @@ export default function SignUpScreen() {
 
           {/* Field 5: Confirm Password */}
           <div>
-            <label className="block text-xs font-heading font-bold text-black tracking-wide">
+            <label htmlFor="confirmPassword" className="block text-sm font-semibold">
               Confirm Password
             </label>
             <div className="relative mt-1.5">
@@ -391,12 +385,13 @@ export default function SignUpScreen() {
               <input
                 type={showConfirmPassword ? "text" : "password"}
                 name="confirmPassword"
+                id="confirmPassword"
                 value={formData.confirmPassword}
                 onChange={handleChange}
                 required
                 minLength={6}
                 placeholder="Re-enter password"
-                className="w-full bg-black/5 border border-black/15 rounded-md pl-10 pr-10 py-3 text-black placeholder-black/65 text-xs sm:text-sm focus:outline-none focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/40 transition font-primary"
+                className="w-full bg-white border border-black/25 rounded-lg pl-10 pr-10 py-2.5 text-black placeholder-black/50 text-base sm:text-sm focus:outline-none focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/40 transition font-primary"
               />
               <button
                 type="button"
@@ -413,28 +408,20 @@ export default function SignUpScreen() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full bg-brand hover:brightness-95 text-black font-heading font-bold text-sm sm:text-base py-3.5 px-6 rounded-md flex items-center justify-center gap-2 shadow-sm hover:shadow-sm transition-all duration-200 cursor-pointer mt-5 border border-brand disabled:opacity-70"
+            className="w-full bg-brand hover:brightness-95 text-black font-heading font-bold text-sm sm:text-base py-3.5 px-6 rounded-lg flex items-center justify-center gap-2 shadow-sm hover:shadow-sm transition-all duration-200 cursor-pointer border border-brand disabled:opacity-70"
           >
-            <span>{isSubmitting ? "Sending code?" : "Create Account"}</span>
+            <span>{isSubmitting ? "Sending code..." : "Create Account"}</span>
             <ArrowRightIcon className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
           </button>
 
-          {/* Sign In Link */}
-          <div className="text-center pt-3 border-t border-black/15">
-            <span className="font-primary text-xs text-black">
-              Already have an account?{" "}
-            </span>
-            <Link
-              href="/login"
-              className="font-primary text-xs font-bold text-black hover:text-brand hover:underline transition"
-            >
-              Sign In
+          <p className="text-center text-sm">
+            Already have an account?{" "}
+            <Link href="/login" className="font-bold underline-offset-4 hover:underline">
+              Sign in
             </Link>
-          </div>
+          </p>
         </form>
-        )}
-
-      </div>
-    </main>
+      )}
+    </PortalAuthLayout>
   );
 }

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
+import PortalAuthLayout from "../components/PortalAuthLayout";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   AtSymbolIcon,
@@ -15,6 +16,7 @@ import { authApi, getAuthToken } from "../lib/api";
 
 function LoginContent() {
   const router = useRouter();
+  const flightRef = React.useRef<() => Promise<void>>(null);
   const searchParams = useSearchParams();
   const registered = searchParams?.get("registered") === "true";
   const loginRequired = searchParams?.get("loginRequired") === "true";
@@ -36,6 +38,7 @@ function LoginContent() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isLoading) return;
     setErrorMessage("");
 
     if (!email.trim()) {
@@ -61,7 +64,8 @@ function LoginContent() {
         return;
       }
 
-      // Successful login -> Redirect to Student Dashboard
+      await flightRef.current?.();
+      if (!flightRef.current) return;
       router.push("/dashboard");
     } catch (err: any) {
       console.error("Login error:", err);
@@ -72,13 +76,13 @@ function LoginContent() {
   };
 
   return (
-    <div className="w-full max-w-[29rem] rounded-xl border border-black/15 bg-white p-6 shadow-sm sm:p-10">
-      <header className="mb-7 flex items-center gap-3 border-b border-black/15 pb-5">
-          <span aria-hidden="true" className="h-6 w-1.5 rounded-full bg-brand" />
-          <Link href="/" className="font-heading text-sm font-bold tracking-wide text-black">Maatram Foundation</Link>
-        </header>
-      <h1 className="font-heading font-bold text-2xl sm:text-3xl text-black tracking-tight text-left">
-        Student Sign In
+    <PortalAuthLayout
+      flightRef={flightRef}
+      heading="Welcome back"
+      description="Sign in to complete your Maatram application or check its status."
+    >
+      <h1 id="auth-title" className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
+        Sign in
       </h1>
 
       {/* Registration Success Banner */}
@@ -106,11 +110,11 @@ function LoginContent() {
       )}
 
       {/* Credentials Form */}
-      <form onSubmit={handleLogin} className="mt-6 space-y-4" autoComplete="new-password">
+      <form onSubmit={handleLogin} className="mt-8 space-y-6">
         {/* Email Address */}
         <div>
-          <label className="block text-xs font-heading font-bold text-black tracking-wide">
-            Registered Email Address
+          <label htmlFor="email" className="block text-sm font-semibold">
+            Email ID
           </label>
           <div className="relative mt-1.5">
             <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
@@ -119,19 +123,20 @@ function LoginContent() {
             <input
               suppressHydrationWarning
               type="email"
+              id="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              autoComplete="off"
-              placeholder="scholar.name@example.com"
-              className="w-full bg-black/5 border border-black/15 rounded-md pl-10 pr-4 py-3 text-black placeholder-black/65 text-xs sm:text-sm focus:outline-none focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/40 transition font-primary"
+              autoComplete="username"
+              placeholder="Email ID"
+              className="w-full bg-white border border-black/25 rounded-lg pl-10 pr-4 py-3.5 text-black placeholder-black/50 text-base sm:text-sm focus:outline-none focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/40 transition font-primary"
             />
           </div>
         </div>
 
         {/* Password */}
         <div>
-          <label className="block text-xs font-heading font-bold text-black tracking-wide">
+          <label htmlFor="password" className="block text-sm font-semibold">
             Password
           </label>
           <div className="relative mt-1.5">
@@ -141,12 +146,13 @@ function LoginContent() {
             <input
               suppressHydrationWarning
               type={showPassword ? "text" : "password"}
+              id="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              autoComplete="new-password"
+              autoComplete="current-password"
               placeholder="••••••••••••"
-              className="w-full bg-black/5 border border-black/15 rounded-md pl-10 pr-10 py-3 text-black placeholder-black/65 text-xs sm:text-sm focus:outline-none focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/40 transition font-primary"
+              className="w-full bg-white border border-black/25 rounded-lg pl-10 pr-10 py-3.5 text-black placeholder-black/50 text-base sm:text-sm focus:outline-none focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/40 transition font-primary"
             />
             <button
               suppressHydrationWarning
@@ -165,44 +171,27 @@ function LoginContent() {
           suppressHydrationWarning
           type="submit"
           disabled={isLoading}
-          className="w-full bg-brand hover:brightness-95 text-black font-heading font-bold text-sm sm:text-base py-3.5 px-6 rounded-md flex items-center justify-center gap-2 shadow-sm hover:shadow-sm transition-all duration-200 cursor-pointer mt-5 border border-brand disabled:opacity-70"
+          className="w-full bg-brand hover:brightness-95 text-black font-heading font-bold text-sm sm:text-base py-3.5 px-6 rounded-lg flex items-center justify-center gap-2 shadow-sm hover:shadow-sm transition-all duration-200 cursor-pointer border border-brand disabled:opacity-70"
         >
           <span>{isLoading ? "Signing in..." : "Sign In"}</span>
           <ArrowRightIcon className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
         </button>
 
-        {/* Sign Up & Administrator Links */}
-        <div className="text-center pt-3 border-t border-black/15 space-y-2">
-          <div>
-            <span className="font-primary text-xs text-black">
-              New applicant or haven&apos;t registered yet?{" "}
-            </span>
-            <Link
-              href="/signup"
-              className="font-primary text-xs font-bold text-black hover:text-brand hover:underline transition"
-            >
-              Create an Account
-            </Link>
-          </div>
-        </div>
+        <p className="text-center text-sm">
+          New applicant?{" "}
+          <Link href="/signup" className="font-bold underline-offset-4 hover:underline">
+            Create an account
+          </Link>
+        </p>
       </form>
-    </div>
+    </PortalAuthLayout>
   );
 }
 
 export default function LoginScreen() {
   return (
-    <main className="min-h-screen grid place-items-center bg-black/5 text-black px-4 py-10 sm:py-16 font-primary selection:bg-brand">
-
-      <Suspense
-        fallback={
-          <div className="w-full max-w-lg bg-white border border-black/15 rounded-xl p-10 shadow-sm text-center text-black text-sm">
-            Loading sign in...
-          </div>
-        }
-      >
-        <LoginContent />
-      </Suspense>
-    </main>
+    <Suspense fallback={<div className="grid min-h-dvh place-items-center" role="status">Loading sign in...</div>}>
+      <LoginContent />
+    </Suspense>
   );
 }
