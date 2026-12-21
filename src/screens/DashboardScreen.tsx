@@ -413,6 +413,14 @@ export default function DashboardScreen() {
     return null;
   };
 
+  // The count input falls back to siblings.length when formData.siblingCount is empty
+  // (e.g. siblings restored from a draft). Persist that value so validation sees it too.
+  useEffect(() => {
+    if (siblings.length > 0 && !String(formData.siblingCount ?? "").trim()) {
+      setFormData((prev) => ({ ...prev, siblingCount: String(siblings.length) }));
+    }
+  }, [siblings.length, formData.siblingCount]);
+
   const handleAddSibling = () => {
     setSiblings((prev) => [
       ...prev,
@@ -2598,6 +2606,11 @@ export default function DashboardScreen() {
         ) : (
           /* ================= VIEW 1: APPLICATION DASHBOARD (FORM / REVIEW) ================= */
           <main className="w-full px-6 sm:px-8 lg:px-12 py-6 sm:py-8">
+            <style>{`
+            .form-align > div { display: flex; flex-direction: column; }
+            .form-align > div > label:first-of-type { flex: 1 1 auto; }
+            .form-align > div > label:first-of-type + * { margin-top: 0.375rem; }
+          `}</style>
             {isReviewOpen ? (
               /* ================= FULL PAGE APPLICATION DOCUMENT VIEW ================= */
               <div className="w-full space-y-6">
@@ -3230,7 +3243,7 @@ export default function DashboardScreen() {
                         </p>
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                      <div className="form-align grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         {/* Student Full Name */}
                         <div className="sm:col-span-2 lg:col-span-3">
                           <label className="block text-xs font-heading font-bold text-black">
@@ -3409,7 +3422,7 @@ export default function DashboardScreen() {
                         </p>
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                      <div className="form-align grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         {/* Father's Name */}
                         <div className="lg:col-span-2">
                           <label className="block text-xs font-heading font-bold text-black">
@@ -3609,7 +3622,7 @@ export default function DashboardScreen() {
                           <span className="font-heading font-bold text-xs text-black block mb-3">
                             Guardian Details (if applicable / supported by relative or legal guardian)
                           </span>
-                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                          <div className="form-align grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                             <div>
                               <label className="block text-xs font-heading font-bold text-black">
                                 Guardian Name/பாதுகாவலர் பெயர்
@@ -3692,7 +3705,7 @@ export default function DashboardScreen() {
                         </button>
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="form-align grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                           <label className="block text-xs font-heading font-bold text-black">
                             Total Number of Siblings/உடன்பிறந்தோரின் மொத்த எண்ணிக்கை <span className="text-red-500">*</span>
@@ -3771,7 +3784,7 @@ export default function DashboardScreen() {
                                 </button>
                               </div>
 
-                              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                              <div className="form-align grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
                                 <div>
                                   <label className="block text-xs font-heading font-bold text-black">
                                     Sibling's Full Name/உடன்பிறந்தவரின் முழு பெயர் <span className="text-red-500">*</span>
@@ -3860,7 +3873,7 @@ export default function DashboardScreen() {
                         </p>
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                      <div className="form-align grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                         {/* Permanent Address */}
                         <div className="sm:col-span-2 lg:col-span-3">
                           <label className="block text-xs font-heading font-bold text-black">
@@ -4022,7 +4035,7 @@ export default function DashboardScreen() {
                           10th Standard (SSLC) Information
                         </span>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div className="form-align grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                           <div>
                             <label className="block text-xs font-heading font-bold text-black">
                               10th School Name/10ஆம் வகுப்பு பள்ளி பெயர் <span className="text-red-500">*</span>
@@ -4107,7 +4120,7 @@ export default function DashboardScreen() {
 
                       {/* 11th Standard Subject-wise Marks */}
                       <div className="bg-black/5 border border-black/15 rounded-lg p-4 sm:p-5 space-y-4">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div className="form-align grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                           {[
                             ["eleventhSchool", "11th School Name/11ஆம் வகுப்பு பள்ளி பெயர்", "Enter 11th school name"],
                             ["eleventhYear", "11th Passing Year/11ஆம் வகுப்பு தேர்ச்சி ஆண்டு", "e.g., 2024"],
@@ -4220,7 +4233,7 @@ export default function DashboardScreen() {
                           12th Standard (HSC Plus Two) Information
                         </span>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div className="form-align grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                           <div>
                             <label className="block text-xs font-heading font-bold text-black">
                               12th School Name/12ஆம் வகுப்பு பள்ளி பெயர் <span className="text-red-500">*</span>
@@ -4421,7 +4434,7 @@ export default function DashboardScreen() {
                           Higher Education Preferences
                         </span>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div className="form-align grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                           <div>
                             <label className="block text-xs font-heading font-bold text-black">
                               First-Generation Graduate Status/முதல் தலைமுறை பட்டதாரி நிலை <span className="text-red-500">*</span>
