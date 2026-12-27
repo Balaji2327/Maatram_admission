@@ -4721,7 +4721,7 @@ export default function DashboardScreen() {
       />
 
       {showSubmitConfirmation && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 px-4">
+        <div className="fixed inset-0 z-[70] flex items-center justify-center  bg-black/45 backdrop-blur-sm !m-0 px-4">
           <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-sm">
             <div className="flex items-start gap-3">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand/15">
@@ -4782,7 +4782,7 @@ export default function DashboardScreen() {
 
       {/* ================= DOCUMENT PREVIEW MODAL ================= */}
       {previewDocModal && previewDocModal.isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center  bg-black/45 backdrop-blur-sm !m-0 p-4 animate-in fade-in duration-200">
           <div className="bg-white rounded-xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-sm overflow-hidden border border-black/15">
             <div className="p-4 sm:p-5 border-b border-black/15 flex items-center justify-between bg-black/5">
               <div className="flex items-center gap-2">
